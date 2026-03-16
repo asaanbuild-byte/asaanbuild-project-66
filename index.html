@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Harvest & Hearth — Menu & Order</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Small custom styles for better preview */
+    .glass { background: rgba(255,255,255,0.8); backdrop-filter: blur(6px); }
+  </style>
+</head>
+<body class="bg-gradient-to-r from-amber-50 via-white to-rose-50 min-h-screen flex items-center justify-center p-6">
+<section aria-labelledby="site-title" class="w-full max-w-4xl glass rounded-2xl shadow-xl overflow-hidden ring-1 ring-gray-200">
+  <!-- Top bar -->
+  <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-amber-500 text-white font-bold rounded-full w-12 h-12 flex items-center justify-center shadow">H&H</div>
+        <div>
+          <h1 id="site-title" class="text-lg font-semibold text-gray-800">Harvest & Hearth</h1>
+          <p class="text-xs text-gray-500 -mt-0.5">Fresh, seasonal dishes • Fast online ordering</p>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="text-sm text-gray-600 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3a2 2 0 00-2 2v9a1 1 0 001 1h1a3 3 0 006 0h4a1 1 0 001-1V5a2 2 0 00-2-2H5z"/></svg>
+        <span>Delivery & Pickup</span>
+      </div>
+      <button id="view-menu-focus" class="hidden md:inline-flex items-center px-4 py-2 bg-amber-500 text-white rounded-lg text-sm hover:bg-amber-600 transition">Order Now</button>
+    </div>
+  </div>
+
+  <!-- Main preview area (hero + menu + cart) -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 p-6">
+    <!-- Hero / Visual -->
+    <div class="md:col-span-1 flex flex-col justify-center items-start gap-4">
+      <img src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=7f1a8f7e3c15f5b3f96fa2d0b9fbd2d6" alt="Fresh dish" class="w-full rounded-xl shadow-md object-cover h-52">
+      <div>
+        <h2 class="text-xl font-semibold text-gray-800">Seasonal plates crafted daily</h2>
+        <p class="text-sm text-gray-500 mt-1">Chef-curated recipes with locally sourced ingredients. Browse the menu and order online for quick pickup or delivery.</p>
+      </div>
+      <div class="mt-2">
+        <button id="quick-order" class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-amber-500 text-amber-600 rounded-lg text-sm hover:bg-amber-50 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M3 3h2l.4 2M7 13h10l1-6H6.4M7 13L5.5 6M7 13l-1.5 4M16 17a1 1 0 100-2 1 1 0 000 2zm-8 0a1 1 0 100-2 1 1 0 000 2z" /></svg>
+          Start Ordering
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu preview (center) -->
+    <div id="menu-column" class="md:col-span-1 bg-white rounded-xl p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-semibold text-gray-800">Today's Menu</h3>
+        <span class="text-xs text-gray-500">Updated: <time id="menu-updated">just now</time></span>
+      </div>
+      <ul id="menu-list" class="space-y-3">
+        <!-- Menu items injected by JS -->
+      </ul>
+      <div class="mt-4 text-xs text-gray-500">
+        <span class="font-medium">Note:</span> Prices shown include packaging fees. Delivery estimate calculated at checkout.
+      </div>
+    </div>
+
+    <!-- Cart & Ordering (right) -->
+    <div class="md:col-span-1 bg-amber-50 rounded-xl p-4 shadow-sm flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h4 class="text-lg font-semibold text-amber-700">Your Order</h4>
+        <span id="cart-count" class="text-sm text-amber-600">0 items</span>
+      </div>
+      <div id="cart-items" class="flex-1 overflow-auto max-h-56 space-y-3 pb-2">
+        <p class="text-sm text-gray-500">No items yet. Add tasty dishes from the menu.</p>
+      </div>
+
+      <div class="border-t border-amber-100 pt-3">
+        <div class="flex items-center justify-between text-sm text-gray-700">
+          <span>Subtotal</span>
+          <span id="subtotal">$0.00</span>
+        </div>
+        <div class="flex items-center justify-between text-sm text-gray-700 mt-1">
+          <span>Delivery</span>
+          <span id="delivery-fee">$3.50</span>
+        </div>
+        <div class="flex items-center justify-between text-base font-semibold text-amber-700 mt-3">
+          <span>Total</span>
+          <span id="total">$3.50</span>
+        </div>
+
+        <div class="mt-4 flex gap-3">
+          <button id="checkout-btn" class="flex-1 px-4 py-2 bg-amber-600 text-white rounded-lg disabled:opacity-60" disabled>Checkout</button>
+          <button id="clear-cart" class="px-3 py-2 border border-amber-200 rounded-lg text-amber-700 bg-white">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ordering Modal (hidden initially) -->
+  <div id="order-modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-white rounded-xl shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b">
+        <h5 class="text-lg font-semibold text-gray-800">Complete Your Order</h5>
+        <button id="close-modal" class="text-gray-500 hover:text-gray-700">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+        </button>
+      </div>
+      <form id="order-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 px-6 py-6">
+        <div class="col-span-2 md:col-span-1 flex flex-col gap-3">
+          <label class="text-sm text-gray-700">Full name</label>
+          <input name="name" required class="px-3 py-2 border rounded-md" placeholder="Jane Doe">
+
+          <label class="text-sm text-gray-700">Phone</label>
+          <input name="phone" required class="px-3 py-2 border rounded-md" placeholder="+1 (555) 555-5555">
+
+          <label class="text-sm text-gray-700">Delivery method</label>
+          <select name="method" class="px-3 py-2 border rounded-md">
+            <option value="delivery">Delivery</option>
+            <option value="pickup">Pickup</option>
+          </select>
+        </div>
+
+        <div class="col-span-2 md:col-span-1 flex flex-col gap-3">
+          <label class="text-sm text-gray-700">Address (for delivery)</label>
+          <input name="address" class="px-3 py-2 border rounded-md" placeholder="Street, City, ZIP">
+
+          <label class="text-sm text-gray-700">Payment</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="border p-2 rounded-md flex items-center gap-2">
+              <input type="radio" name="payment" value="card" checked>
+              <span class="text-sm">Card</span>
+            </label>
+            <label class="border p-2 rounded-md flex items-center gap-2">
+              <input type="radio" name="payment" value="cash">
+              <span class="text-sm">Cash</span>
+            </label>
+          </div>
+
+          <label class="text-sm text-gray-700">Order notes</label>
+          <textarea name="notes" rows="3" class="px-3 py-2 border rounded-md" placeholder="Allergies, preferences..."></textarea>
+        </div>
+
+        <div class="col-span-2 flex items-center justify-between pt-2 border-t mt-2">
+          <div class="text-sm text-gray-600">
+            <div>Items: <span id="modal-items-count">0</span></div>
+            <div class="font-semibold text-amber-700">Total: <span id="modal-total">$0.00</span></div>
+          </div>
+          <div class="flex gap-3">
+            <button type="button" id="modal-cancel" class="px-4 py-2 rounded-md bg-white border">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-md bg-amber-600 text-white">Place Order</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Small toast confirmation -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-amber-600 text-white px-4 py-2 rounded-md shadow hidden">Order placed! We’ll contact you shortly.</div>
+</section>
+
+<script>
+/* Sample menu data */
+const menu = [
+  { id: 1, title: "Market Salad", desc: "Mixed greens, roasted beets, goat cheese, citrus vinaigrette", price: 10.50 },
+  { id: 2, title: "Herb Roasted Chicken", desc: "Free-range chicken, seasonal vegetables, jus", price: 16.00 },
+  { id: 3, title: "Pan-Seared Salmon", desc: "Lemon-dill butter, quinoa pilaf", price: 18.50 },
+  { id: 4, title: "Mushroom Risotto", desc: "Creamy arborio, wild mushrooms, parmesan", price: 14.00 },
+  { id: 5, title: "Chocolate Olive Oil Cake", desc: "Decadent, served with vanilla cream", price: 6.75 }
+];
+
+const deliveryFee = 3.50;
+
+/* State */
+let cart = [];
+
+/* Elements */
+const menuList = document.getElementById('menu-list');
+const cartItemsEl = document.getElementById('cart-items');
+const cartCountEl = document.getElementById('cart-count');
+const subtotalEl = document.getElementById('subtotal');
+const totalEl = document.getElementById('total');
+const deliveryEl = document.getElementById('delivery-fee');
+const checkoutBtn = document.getElementById('checkout-btn');
+const clearCartBtn = document.getElementById('clear-cart');
+const orderModal = document.getElementById('order-modal');
+const closeModal = document.getElementById('close-modal');
+const modalCancel = document.getElementById('modal-cancel');
+const orderForm = document.getElementById('order-form');
+const modalItemsCount = document.getElementById('modal-items-count');
+const modalTotal = document.getElementById('modal-total');
+const toast = document.getElementById('toast');
+const viewMenuFocus = document.getElementById('view-menu-focus');
+const quickOrder = document.getElementById('quick-order');
+const menuUpdated = document.getElementById('menu-updated');
+
+/* Initialize */
+deliveryEl.textContent = `$${deliveryFee.toFixed(2)}`;
+menuUpdated.textContent = new Date().toLocaleTimeString();
+
+/* Render menu */
+function renderMenu() {
+  menuList.innerHTML = '';
+  menu.forEach(item => {
+    const li = document.createElement('li');
+    li.className = "flex items-start justify-between gap-3";
+    li.innerHTML = `
+      <div>
+        <h4 class="text-sm font-medium text-gray-800">${escapeHtml(item.title)}</h4>
+        <p class="text-xs text-gray-500 mt-0.5">${escapeHtml(item.desc)}</p>
+        <div class="text-xs text-gray-600 mt-1">$${item.price.toFixed(2)}</div>
+      </div>
+      <div class="flex flex-col items-end gap-2">
+        <button data-id="${item.id}" class="add-btn inline-flex items-center px-3 py-1 bg-amber-600 text-white text-sm rounded-md hover:bg-amber-700">Add</button>
+      </div>
+    `;
+    menuList.appendChild(li);
+  });
+  // Attach handlers
+  document.querySelectorAll('.add-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.getAttribute('data-id'));
+      addToCart(id);
+    });
+  });
+}
+
+/* Utility */
+function escapeHtml(text) {
+  return text.replace(/[&<>"]/g, function(tag) {
+    const chars = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+    return chars[tag] || tag;
+  });
+}
+
+/* Cart functions */
+function addToCart(id) {
+  const menuItem = menu.find(m => m.id === id);
+  if (!menuItem) return;
+  const existing = cart.find(c => c.id === id);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({ ...menuItem, qty: 1 });
+  }
+  updateCart();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  updateCart();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) removeFromCart(id);
+  updateCart();
+}
+
+function updateCart() {
+  // Render items
+  cartItemsEl.innerHTML = '';
+  if (cart.length === 0) {
+    cartItemsEl.innerHTML = '<p class="text-sm text-gray-500">No items yet. Add tasty dishes from the menu.</p>';
+    checkoutBtn.disabled = true;
+  } else {
+    cart.forEach(it => {
+      const div = document.createElement('div');
+      div.className = "flex items-center justify-between gap-3 bg-white p-2 rounded-md";
+      div.innerHTML = `
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-medium text-gray-800">${escapeHtml(it.title)}</div>
+          <div class="text-xs text-gray-500">${it.qty} × $${it.price.toFixed(2)}</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="qty-btn text-amber-600 px-2 py-1 rounded-md" data-id="${it.id}" data-op="-">−</button>
+          <div class="w-6 text-center text-sm">${it.qty}</div>
+          <button class="qty-btn text-amber-600 px-2 py-1 rounded-md" data-id="${it.id}" data-op="+">+</button>
+        </div>
+      `;
+      cartItemsEl.appendChild(div);
+    });
+
+    // attach qty handlers
+    document.querySelectorAll('.qty-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const id = Number(b.getAttribute('data-id'));
+        const op = b.getAttribute('data-op');
+        changeQty(id, op === '+' ? 1 : -1);
+      });
+    });
+
+    checkoutBtn.disabled = false;
+  }
+
+  // Summary
+  const subtotal = cart.reduce((s, it) => s + it.price * it.qty, 0);
+  subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+  const total = subtotal + (cart.length ? deliveryFee : 0);
+  totalEl.textContent = `$${total.toFixed(2)}`;
+  cartCountEl.textContent = `${cart.reduce((s, it) => s + it.qty, 0)} items`;
+}
+
+/* Clear cart */
+clearCartBtn.addEventListener('click', () => {
+  cart = [];
+  updateCart();
+});
+
+/* Open modal */
+checkoutBtn.addEventListener('click', () => {
+  openModal();
+});
+viewMenuFocus.addEventListener('click', () => {
+  document.getElementById('menu-column').scrollIntoView({ behavior: 'smooth' });
+});
+quickOrder.addEventListener('click', () => {
+  openModal();
+});
+
+function openModal() {
+  if (cart.length === 0) return;
+  orderModal.classList.remove('hidden');
+  orderModal.classList.add('flex');
+  modalItemsCount.textContent = cart.reduce((s, it) => s + it.qty, 0);
+  modalTotal.textContent = totalEl.textContent;
+}
+
+/* Close modal */
+closeModal.addEventListener('click', closeOrderModal);
+modalCancel.addEventListener('click', closeOrderModal);
+function closeOrderModal() {
+  orderModal.classList.add('hidden');
+  orderModal.classList.remove('flex');
+}
+
+/* Place order (simulate) */
+orderForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const form = new FormData(orderForm);
+  const name = form.get('name') || '';
+  const phone = form.get('phone') || '';
+  const method = form.get('method') || 'delivery';
+  // Basic validation
+  if (!name.trim() || !phone.trim()) {
+    alert('Please provide name and phone.');
+    return;
+  }
+  // Build order payload (simulate sending)
+  const payload = {
+    customer: { name: name.trim(), phone: phone.trim(), address: form.get('address') || '' },
+    items: cart.map(i => ({ id: i.id, title: i.title, qty: i.qty, price: i.price })),
+    notes: form.get('notes') || '',
+    payment: form.get('payment'),
+    method,
+    totals: { subtotal: Number(subtotalEl.textContent.replace('$','')), delivery: deliveryFee, total: Number(totalEl.textContent.replace('$','')) }
+  };
+  // Simulate network delay
+  closeOrderModal();
+  showToast('Placing your order...');
+  setTimeout(() => {
+    console.log('Order payload (simulated):', payload);
+    cart = [];
+    updateCart();
+    showToast('Order placed! We’ll contact you shortly.');
+    orderForm.reset();
+  }, 900);
+});
+
+/* Toast helper */
+let toastTimer = null;
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+}
+
+/* initial render */
+renderMenu();
+updateCart();
+</script>
+</body>
+</html>
